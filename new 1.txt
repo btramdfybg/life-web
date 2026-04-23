@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Đấu Giá Cuộc Đời</title>
+
+<style>
+body{
+    margin:0;
+    font-family: 'Segoe UI';
+    background:black;
+    color:white;
+    text-align:center;
+    overflow:hidden;
+}
+
+/* TITLE */
+h1{
+    margin-top:20px;
+}
+
+/* ITEM */
+.container{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.item{
+    background:rgba(255,255,255,0.1);
+    margin:10px;
+    padding:20px;
+    border-radius:10px;
+    width:200px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.item:hover{
+    transform:scale(1.1);
+}
+
+/* BUTTON */
+button{
+    padding:10px 20px;
+    margin:10px;
+    border:none;
+    border-radius:10px;
+    background:cyan;
+    cursor:pointer;
+}
+
+/* TIMER */
+#timer{
+    font-size:30px;
+    color:red;
+}
+
+/* RESULT */
+#result{
+    margin-top:20px;
+    font-style:italic;
+    white-space:pre-line;
+}
+
+/* GLITCH */
+.glitch{
+    animation: glitch 0.2s infinite;
+}
+@keyframes glitch{
+    0%{transform:translate(2px,0)}
+    50%{transform:translate(-2px,0)}
+    100%{transform:translate(2px,0)}
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="title">⚖️ ĐẤU GIÁ CUỘC ĐỜI</h1>
+<p>Bạn muốn đạt được điều gì?</p>
+
+<div class="container" id="items">
+<div class="item" onclick="chooseItem('success')">🏆 Thành công</div>
+<div class="item" onclick="chooseItem('love')">❤️ Tình yêu</div>
+<div class="item" onclick="chooseItem('past')">⏳ Quay lại quá khứ</div>
+</div>
+
+<div id="bidSection" style="display:none;">
+<h2>Bạn sẵn sàng đánh đổi gì?</h2>
+<div id="timer">10</div>
+
+<button onclick="bid('time')">⏳ Thời gian</button>
+<button onclick="bid('health')">💔 Sức khỏe</button>
+<button onclick="bid('relationship')">👥 Mối quan hệ</button>
+</div>
+
+<p id="result"></p>
+
+<audio id="clickSound">
+<source src="https://www.soundjay.com/button/sounds/button-3.mp3">
+</audio>
+
+<script>
+let selected="";
+let karma=0;
+let timer=10;
+let countdown;
+
+// SOUND
+function playClick(){
+    clickSound.currentTime=0;
+    clickSound.play();
+}
+
+// CHỌN MỤC TIÊU
+function chooseItem(item){
+    playClick();
+    selected=item;
+    document.getElementById("bidSection").style.display="block";
+    startTimer();
+}
+
+// TIMER
+function startTimer(){
+    timer=10;
+    document.getElementById("timer").innerText=timer;
+    countdown=setInterval(()=>{
+        timer--;
+        document.getElementById("timer").innerText=timer;
+        if(timer<=0){
+            clearInterval(countdown);
+            autoLose();
+        }
+    },1000);
+}
+
+// HẾT GIỜ
+function autoLose(){
+    showResult("Bạn đã do dự quá lâu...\nCơ hội đã biến mất.");
+}
+
+// ĐẤU GIÁ
+function bid(type){
+    clearInterval(countdown);
+    playClick();
+
+    if(type=="time") karma--;
+    if(type=="health") karma-=2;
+    if(type=="relationship") karma-=1;
+
+    showEnding(type);
+}
+
+// ENDING
+function showEnding(type){
+    let text="";
+
+    if(selected=="success"){
+        text="Bạn đạt được thành công...\nNhưng bạn mất " + type + ".";
+    }
+    else if(selected=="love"){
+        text="Bạn có tình yêu...\nNhưng bạn đánh đổi " + type + ".";
+    }
+    else{
+        text="Bạn quay lại quá khứ...\nNhưng không gì thay đổi.\nBạn mất " + type + ".";
+    }
+
+    // ENDING BASED ON KARMA
+    if(karma <= -3){
+        text += "\n\n💀 Bạn đã đánh đổi quá nhiều.\nBạn không còn là chính mình.";
+        glitch();
+    }
+    else if(karma < 0){
+        text += "\n\n⚠️ Bạn bắt đầu mất kiểm soát cuộc đời.";
+    }
+    else{
+        text += "\n\n✨ Bạn vẫn còn cơ hội thay đổi.";
+    }
+
+    document.getElementById("result").innerText=text;
+}
+
+// GLITCH EFFECT
+function glitch(){
+    document.body.classList.add("glitch");
+    setTimeout(()=>document.body.classList.remove("glitch"),2000);
+}
+
+// SECRET
+let click=0;
+title.onclick=()=>{
+    click++;
+    if(click>=5){
+        showResult("Bạn không cần đấu giá.\nBạn đang tự bán chính mình mỗi ngày.");
+    }
+}
+
+// RESULT DIRECT
+function showResult(text){
+    document.getElementById("result").innerText=text;
+}
+</script>
+
+</body>
+</html>
